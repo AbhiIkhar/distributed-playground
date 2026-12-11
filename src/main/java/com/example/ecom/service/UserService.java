@@ -40,10 +40,6 @@ public class UserService {
                 .orElse(false);
     }
 
-    private void mapUserRequestToUser(User userRequest, User existingUser) {
-//        existingUser.setFirstName(userRequest.getFirstName());
-    }
-
     public UserResponse mapUsertoUserResponse(User user){
         UserResponse userResponse = new UserResponse();
         userResponse.setFirstName(user.getFirstName());
