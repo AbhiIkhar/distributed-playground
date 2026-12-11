@@ -1,14 +1,15 @@
 package com.example.ecom.controller;
 
 
-import com.example.ecom.User;
+import com.example.ecom.dto.UserRequest;
+import com.example.ecom.dto.UserResponse;
+import com.example.ecom.model.User;
 import com.example.ecom.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @RestController
@@ -22,20 +23,21 @@ public class UserController {
     }
 
     @GetMapping("/users")
-    public ResponseEntity <List<User>> getAllUser(){
+    public ResponseEntity <List<UserResponse>> getAllUser(){
         return ResponseEntity.ok(userService.fetchAllUser());
     }
+
     @GetMapping("/users/{id}")
-    public ResponseEntity<User> getUser(@PathVariable Long id){
+    public ResponseEntity<UserResponse> getUser(@PathVariable Long id){
         return userService.fetchUser(id)
-                .map(user -> ResponseEntity.ok(user))
+                .map(userResponse -> ResponseEntity.ok(userResponse))
                 .orElseGet(()-> ResponseEntity.notFound().build());
     }
+
     @PutMapping("/users/{id}")
-    public ResponseEntity<String> updateUser(@PathVariable Long id, @RequestBody User user){
-         boolean userUpdated = userService.updateUser(id,user);
+    public ResponseEntity<String> updateUser(@PathVariable Long id, @RequestBody UserRequest userRequest){
+         boolean userUpdated = userService.updateUser(id,userRequest);
          if(userUpdated == false) {
-//             System.out.println("Haribol");
             return  new ResponseEntity<>("User Not Found",HttpStatus.NOT_FOUND);
          }
          return new ResponseEntity<>("Updated the user",HttpStatus.ACCEPTED);
