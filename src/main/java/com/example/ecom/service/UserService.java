@@ -1,7 +1,9 @@
 package com.example.ecom.service;
 
 import com.example.ecom.dto.AddressDto;
+import com.example.ecom.dto.UserRequest;
 import com.example.ecom.dto.UserResponse;
+import com.example.ecom.model.Address;
 import com.example.ecom.model.User;
 import com.example.ecom.repository.UserRepository;
 import org.springframework.stereotype.Service;
@@ -22,14 +24,16 @@ public class UserService {
         return userRepository.findAll().stream().map(this::mapUsertoUserResponse).collect(Collectors.toList());
     }
 
-    public void addUser(User user){
+    public void addUser(UserRequest userRequest){
+        User user = new User();
+        mapUserRequestToUser(userRequest,user);
         userRepository.save(user);
     }
 
     public Optional<UserResponse> fetchUser(Long id) {
         return userRepository.findById(id).map(this::mapUsertoUserResponse);
     }
-    public boolean updateUser(Long id, User userRequest){
+    public boolean updateUser(Long id, UserRequest userRequest){
         return userRepository.findById(id)
                 .map(existingUser -> {
                       mapUserRequestToUser(userRequest,existingUser);
@@ -38,6 +42,23 @@ public class UserService {
                     return true;
                 })
                 .orElse(false);
+    }
+
+    private void mapUserRequestToUser(UserRequest userRequest, User existingUser) {
+        existingUser.setFirstName(userRequest.getFirstName());
+        existingUser.setLastName(userRequest.getLastName());
+        existingUser.setEmail(userRequest.getEmail());
+        existingUser.setPhone(userRequest.getPhone());
+        if(userRequest.getAddress() != null){
+            Address address = new Address();
+            address.setStreet(userRequest.getAddress().getStreet());
+            address.setCity(userRequest.getAddress().getCity());
+            address.setCountry(userRequest.getAddress().getCountry());
+            address.setPincode(userRequest.getAddress().getPincode());
+            address.setState(userRequest.getAddress().getState());
+
+            existingUser.setAddress(address);
+        }
     }
 
     public UserResponse mapUsertoUserResponse(User user){

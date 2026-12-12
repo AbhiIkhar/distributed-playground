@@ -44,8 +44,8 @@ public class UserController {
     }
 
     @PostMapping("/users")
-    public ResponseEntity <String> createUser(@RequestBody User user){
-        userService.addUser(user);
+    public ResponseEntity <String> createUser(@RequestBody UserRequest userRequest){
+        userService.addUser(userRequest);
          return new ResponseEntity<>( "User added successfully",HttpStatus.ACCEPTED);
     }
 }
