@@ -35,7 +35,7 @@ public class ProductService {
     }
 
     public List<ProductResponse> fetchAllProducts() {
-        return productRepository.findAll().stream().map(this::mapProductToProductResponse).collect(Collectors.toList());
+        return productRepository.findByActiveTrue().stream().map(this::mapProductToProductResponse).collect(Collectors.toList());
     }
 
     public Boolean deleteProduct(Long id) {
