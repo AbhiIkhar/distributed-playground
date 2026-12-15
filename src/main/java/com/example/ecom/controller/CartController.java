@@ -2,6 +2,7 @@ package com.example.ecom.controller;
 
 import com.example.ecom.dto.CartRequest;
 import com.example.ecom.dto.CartResponse;
+import com.example.ecom.model.CartItem;
 import com.example.ecom.service.CartService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -44,7 +45,7 @@ public class CartController {
     }
 
     @GetMapping
-    public ResponseEntity<List<CartResponse>> fetchAllCart(
+    public ResponseEntity<List<CartItem>> fetchAllCart(
             @RequestHeader("X-USER-ID") String userId){
         return ResponseEntity.ok(cartService.fetchAllCart(userId));
     }

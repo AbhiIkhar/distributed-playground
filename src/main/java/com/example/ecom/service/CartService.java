@@ -73,11 +73,11 @@ public class CartService {
                 .orElse(false);
     }
 
-    public List<CartResponse> fetchAllCart(String userId) {
+    public List<CartItem> fetchAllCart(String userId) {
         Optional<User> userOpt =  userRepository.findById(Long.valueOf(userId));
         if(userOpt.isEmpty()) return new ArrayList<>();
 
-        return cartRepository.findByUser(userOpt.get()).stream().map(this::mapCartItemToCartResponse).collect(Collectors.toList());
+        return cartRepository.findByUser(userOpt.get());
     }
 
     private CartResponse mapCartItemToCartResponse(CartItem cartItem) {
