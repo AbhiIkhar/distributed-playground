@@ -38,6 +38,10 @@ public class ProductService {
         return productRepository.findByActiveTrue().stream().map(this::mapProductToProductResponse).collect(Collectors.toList());
     }
 
+    public List<ProductResponse> searchProduct(String keyword) {
+        return productRepository.searchProducts(keyword).stream().map(this::mapProductToProductResponse).collect(Collectors.toList());
+    }
+
     public Boolean deleteProduct(Long id) {
         return  productRepository.findById(id).map(p -> {
             p.setActive(false);

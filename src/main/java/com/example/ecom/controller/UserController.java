@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api1")
+@RequestMapping("/api")
 public class UserController {
     private final UserService userService;
 
