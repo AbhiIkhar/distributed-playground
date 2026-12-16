@@ -6,6 +6,7 @@ import com.example.ecom.model.*;
 import com.example.ecom.repository.CartRepository;
 import com.example.ecom.repository.OrderRepository;
 import com.example.ecom.repository.UserRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -15,11 +16,13 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
+@Transactional
 public class OrderService {
     private final UserRepository userRepository;
     private final CartRepository cartRepository;
     private final OrderRepository orderRepository;
     private final CartService cartService;
+
     @Autowired
     public OrderService(UserRepository userRepository, CartRepository cartRepository, OrderRepository orderRepository, CartService cartService) {
         this.userRepository = userRepository;
@@ -34,40 +37,39 @@ public class OrderService {
             return Optional.empty();
         }
 
+        // validate for users
+        Optional<User> userOpt = userRepository.findById(Long.valueOf(userId));
+         if(userOpt.isEmpty()) {
+            return Optional.empty();
+         }
 
-// validate for users
-Optional<User> userOpt = userRepository.findById(Long.valueOf(userId));
-        if(userOpt.isEmpty()) {
-        return Optional.empty();
-        }
+        // calculate total price
+        BigDecimal totalPrice = cartItemList
+                .stream()
+                .map(item -> item.getPrice())
+                .reduce(BigDecimal.ZERO,BigDecimal::add);
 
-// calculate total price
-BigDecimal totalPrice = cartItemList
-        .stream()
-        .map(item -> item.getPrice())
-        .reduce(BigDecimal.ZERO,BigDecimal::add);
-
-// create order
-Order order = new Order();
-        order.setTotalAmount(totalPrice);
-        order.setUser(userOpt.get());
-        order.setStatus(OrderStatus.CONFIRMED);
-List<OrderItem> orderItems = cartItemList.stream().map(item -> new OrderItem(
-        null,
-        item.getProduct(),
-        item.getQuantity(),
-        item.getPrice(),
-        order
-)).collect(Collectors.toList());
+        // create order
+        Order order = new Order();
+                order.setTotalAmount(totalPrice);
+                order.setUser(userOpt.get());
+                order.setStatus(OrderStatus.CONFIRMED);
+        List<OrderItem> orderItems = cartItemList.stream().map(item -> new OrderItem(
+                null,
+                item.getProduct(),
+                item.getQuantity(),
+                item.getPrice(),
+                order
+        )).collect(Collectors.toList());
 
         order.setItems(orderItems);
         orderRepository.save(order);
 
-// clear the cart
-        userRepository.findById(Long.valueOf(userId)).ifPresent(user -> cartRepository.deleteByUser(user));
+        // clear the cart
+         userRepository.findById(Long.valueOf(userId)).ifPresent(user -> cartRepository.deleteByUser(user));
 
-        return Optional.of(mapOrderToOrderResponse(order));
-}
+         return Optional.of(mapOrderToOrderResponse(order));
+    }
 
 private OrderResponse mapOrderToOrderResponse(Order order) {
     OrderResponse orderResponse = new OrderResponse();

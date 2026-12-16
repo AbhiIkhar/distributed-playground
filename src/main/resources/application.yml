@@ -10,3 +10,27 @@ spring:
     show-sql: true
     hibernate:
       ddl-auto: create
+# Allowing to expose all the endpoint for actuator
+management:
+  endpoints:
+    web:
+      exposure:
+        include: '*'
+
+  endpoint:
+    health:
+      show-details: always
+    shutdown:
+      enabled: true
+
+  info:
+    env:
+      enabled: true
+server:
+  shutdown: graceful
+
+info:
+  app:
+    name: "My App"
+    description: "This is Switfly app"
+    version: "1.0.0"
