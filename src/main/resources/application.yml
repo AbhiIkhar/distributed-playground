@@ -32,5 +32,5 @@ server:
 info:
   app:
     name: "My App"
-    description: "This is Switfly app"
+    description: "This is Switfl app"
     version: "1.0.0"
