@@ -1,15 +1,16 @@
 spring:
   application:
     name: ecom
-  h2:
-    console:
-      enabled: true
   datasource:
-    url: jdbc:h2:mem:test
+    url: jdbc:postgresql://localhost:5432/ecomdb?options=-c%20TimeZone=Asia/Kolkata
+    username: abhi
+    password: abhi
   jpa:
+    database: POSTGRESQL
     show-sql: true
     hibernate:
-      ddl-auto: create
+      ddl-auto: update
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
 # Allowing to expose all the endpoint for actuator
 management:
   endpoints:
